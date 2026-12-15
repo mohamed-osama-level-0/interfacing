@@ -29,7 +29,7 @@ typedef struct {
 void CLCD_Init(CLCD_Config_t *lcd);
 void CLCD_SendCommand(CLCD_Config_t *lcd, u8 command);
 void CLCD_SendData(CLCD_Config_t *lcd, u8 data);
-void CLCD_SetCursor(CLCD_Config_t *lcd, u8 position); 
 void CLCD_SendString(CLCD_Config_t *lcd, char *str);
+void CLCD_SendEnablePulse(CLCD_Config_t *lcd);
 
  #endif

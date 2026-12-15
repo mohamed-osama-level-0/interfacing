@@ -1,50 +1,67 @@
 
-#define FC16000000UL
+#define F_CPU 16000000UL
 
+#include <util/delay.h>
 #include "../../Service/STD_TYPES.h"
 #include "../../MCAL/DIO/DIO_interface.h"
 #include "CLCD_interface.h"
 
 void CLCD_Init(CLCD_Config_t *lcd) {
-    // wait after power on
-    Delay_ms(40);
+
+	//Set data port and control pins direction as outputs
+	DIO_VoidSetPortDirection(lcd->DataPort, DIO_PORT_OUTPUT);
+	DIO_VoidSetPinDirection(lcd->CtrlPort, lcd->RS_Pin, DIO_OUTPUT);
+	DIO_VoidSetPinDirection(lcd->CtrlPort, lcd->RW_Pin, DIO_OUTPUT);
+	DIO_VoidSetPinDirection(lcd->CtrlPort, lcd->E_Pin,  DIO_OUTPUT);
+
+	// wait after power on
+    _delay_ms(40);
     
     // Function Set
     CLCD_SendCommand(lcd, CLCD_CMD_FUNCTION_SET_8BIT);
-    Delay_us(50);
+    _delay_us(50);
     
     // Display ON/OFF Control
     CLCD_SendCommand(lcd, CLCD_CMD_DISPLAY_ON);
-    Delay_us(50); 
+    _delay_us(50);
     
     // Display Clear
     CLCD_SendCommand(lcd, CLCD_CMD_CLEAR_DISPLAY);
-    Delay_ms(2);
+    _delay_ms(2);
     
     // Entry Mode Set
     CLCD_SendCommand(lcd, CLCD_CMD_ENTRY_MODE_INC);
-    Delay_us(50);
+    _delay_us(50);
 }
 
 void CLCD_SendData(CLCD_Config_t *lcd, u8 data) {
-    DIO_SetPinValue(lcd->CtrlPort, lcd->RS_Pin, DIO_HIGH); // RS = 1 (Data Register)
-    DIO_SetPinValue(lcd->CtrlPort, lcd->RW_Pin, DIO_LOW); // RW = 0 (Write mode)
+	DIO_VoidSetPinValue(lcd->CtrlPort, lcd->RS_Pin, DIO_HIGH); // RS = 1 (Data Register)
+	DIO_VoidSetPinValue(lcd->CtrlPort, lcd->RW_Pin, DIO_LOW); // RW = 0 (Write mode)
     
-    DIO_SetPortValue(lcd->DataPort, data);          
+    DIO_VoidSetPortValue(lcd->DataPort, data);
     CLCD_SendEnablePulse(lcd);                    
 }
 
 void CLCD_SendCommand(CLCD_Config_t *lcd, u8 command) {
-    DIO_SetPinValue(lcd->CtrlPort, lcd->RS_Pin, DIO_LOW); // RS = 0 (Instruction Register)
-    DIO_SetPinValue(lcd->CtrlPort, lcd->RW_Pin, DIO_LOW); // RW = 0 (Write mode)
+	DIO_VoidSetPinValue(lcd->CtrlPort, lcd->RS_Pin, DIO_LOW); // RS = 0 (Instruction Register)
+	DIO_VoidSetPinValue(lcd->CtrlPort, lcd->RW_Pin, DIO_LOW); // RW = 0 (Write mode)
     
-    DIO_SetPortValue(lcd->DataPort, command);      
+	DIO_VoidSetPortValue(lcd->DataPort, command);
     CLCD_SendEnablePulse(lcd);                      
 }
 
 void CLCD_SendEnablePulse(CLCD_Config_t *lcd) {
-    DIO_SetPinValue(lcd->CtrlPort, lcd->E_Pin, 1); // E = HIGH
-    Delay_us(1);                                  
-    DIO_SetPinValue(lcd->CtrlPort, lcd->E_Pin, 0); // E = LOW 
-    Delay_us(50);                                  
+	DIO_VoidSetPinValue(lcd->CtrlPort, lcd->E_Pin, 1); // E = HIGH
+    _delay_us(1);
+    DIO_VoidSetPinValue(lcd->CtrlPort, lcd->E_Pin, 0); // E = LOW
+    _delay_us(50);
+}
+
+void CLCD_SendString(CLCD_Config_t *lcd, char *str) {
+
+	uint8_t position = 0;
+    while (str[position] != '\0' && position < 16) {
+        CLCD_SendData(lcd, str[position]);
+        position++;
+    }
 }
